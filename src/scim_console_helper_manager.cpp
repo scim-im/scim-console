@@ -249,6 +249,7 @@ retval_t HelperManagerImpl::register_helper (Helper *helper)
             return RETVAL_FAILED;
         } else {
             helpers.insert(pair<String, Helper*> (helper->get_uuid (), helper));
+            return RETVAL_SUCCEEDED;
         }
     }
 }
@@ -282,6 +283,7 @@ retval_t HelperManagerImpl::launch_helper (const String &helper_uuid)
 		return RETVAL_FAILED;
 	} else {
         scim_helper_manager.run_helper (helper_uuid, scim_console->get_scim_config ()->get_name (), scim_console->get_display ().get_name ());
+        return RETVAL_SUCCEEDED;
     }
 }
 
@@ -306,7 +308,7 @@ bool HelperManagerImpl::handle_event (event_type_t triggers)
         struct sockaddr_un empty_socket_addr;
         socklen_t emtpy_socket_size = sizeof (empty_socket_addr);
         
-		const int fd = accept (socket_fd, (sockaddr*) (&emtpy_socket_size), &emtpy_socket_size);
+		const int fd = accept (socket_fd, (sockaddr*) (&empty_socket_addr), &emtpy_socket_size);
 		if (fd < 0) {
 			cerr << "Failed to accept a helper" << endl;
 			return true;
@@ -315,6 +317,7 @@ bool HelperManagerImpl::handle_event (event_type_t triggers)
 			if (helper != NULL) {
 				scim_console->accept_helper (helper);
 			}
+			return true;
 		}
 	}
 }

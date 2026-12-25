@@ -198,11 +198,6 @@ private:
     int height;
 
     /**
-     * The max refresh interval in micro seconds.
-     */
-    unsigned int refresh_interval;
-    
-    /**
      * The main window for SCIM Console.
      */
     WINDOW *main_window;
@@ -434,7 +429,7 @@ Display *Display::alloc (ScimConsole *new_scim_console)
 }
 
 
-DisplayImpl::DisplayImpl (ScimConsole *new_scim_console): scim_console (new_scim_console), rote_terminal (NULL), initialized (false), console_fd (-1), tty_number (-1), refresh_interval (100000), 
+DisplayImpl::DisplayImpl (ScimConsole *new_scim_console): scim_console (new_scim_console), rote_terminal (NULL), initialized (false), console_fd (-1), tty_number (-1), 
 main_window (NULL), client_window (NULL), socket_out (-1), socket_in (-1), cursor_visible (true)
 {}
 
@@ -642,35 +637,15 @@ retval_t DisplayImpl::update ()
 {
     dout (6) << "DisplayImpl::update ()" << endl;
 
-    static timeval previous_time;
-    static bool first_run = true;
-
-    if (first_run)
-        gettimeofday (&previous_time, NULL);
-    
-    timeval current_time;
-    gettimeofday (&current_time, NULL);
-
-    const long dt = (current_time.tv_sec - previous_time.tv_sec) * 1000000 + previous_time.tv_usec;
-    if (first_run || dt > refresh_interval) {
-
-        if (!touchwin (main_window) && !update_client () && !update_preedit () && !update_panel () && !update_popup () && !update_cursor () && !wrefresh (main_window)) {
-            dout (1) << "update, done" << endl;
-            return RETVAL_SUCCEEDED;
-        } else {
-            dout (1) << "update, failed" << endl;
-            return RETVAL_FAILED;
-        }
-
-        previous_time = current_time;
+    // Redraw every time.  A throttle would need a delayed redraw, but
+    // interrupt () wakes the main loop at once, so it cannot schedule one.
+    if (!touchwin (main_window) && !update_client () && !update_preedit () && !update_panel () && !update_popup () && !update_cursor () && !wrefresh (main_window)) {
+        dout (1) << "update, done" << endl;
+        return RETVAL_SUCCEEDED;
     } else {
-        timeval remaining_time;
-        remaining_time.tv_sec = dt / 1000000;
-        remaining_time.tv_usec = dt % 1000000;
-        scim_console->interrupt (remaining_time);
+        dout (1) << "update, failed" << endl;
+        return RETVAL_FAILED;
     }
-
-    first_run = false;
 }
 
 retval_t DisplayImpl::update_client ()
@@ -825,7 +800,7 @@ retval_t DisplayImpl::update_preedit ()
 
         size_t max_label_width = 0;
         for (size_t i = 0; i < lookup_table.get_current_page_size (); ++i) {
-            const size_t label_width = get_wstring_width (lookup_table.get_candidate (i));
+            const size_t label_width = get_wstring_width (lookup_table.get_candidate_in_current_page (i));
             if (label_width > max_label_width)
                 max_label_width = label_width;
         }
@@ -863,7 +838,7 @@ retval_t DisplayImpl::update_preedit ()
         }
 
         for (int i = 0; i < lookup_table.get_current_page_size (); ++i) {
-            const char *label_cstr = utf8_wcstombs (lookup_table.get_candidate (i)).c_str ();
+            const String label = utf8_wcstombs (lookup_table.get_candidate_in_current_page (i));
             
             if (lookup_table.get_cursor_pos_in_current_page () == i) {
                 if (wattron (main_window, A_REVERSE)) {
@@ -871,7 +846,7 @@ retval_t DisplayImpl::update_preedit ()
                     return RETVAL_FAILED;
                 }
             }
-            if (mvwprintw (main_window, table_y + i + 3, table_x + 1, " %1d:%s", i, label_cstr)) {
+            if (mvwprintw (main_window, table_y + i + 3, table_x + 1, " %1d:%s", i, label.c_str ())) {
                 cerr << "Failed to draw the lookup candidates" << endl;
                 return RETVAL_FAILED;
             }
@@ -974,7 +949,7 @@ retval_t DisplayImpl::forward_pty_output (const String &output_string)
 
 retval_t DisplayImpl::beep ()
 {
-    if (beep ()) {
+    if (::beep () == ERR) {
         cerr << "Failed to make a beep sound" << endl;
         return RETVAL_FAILED;
     } else {

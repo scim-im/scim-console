@@ -184,14 +184,14 @@ timeval InterruptionListenerImpl::get_remaining_time () const
         timeval current_time;
         gettimeofday (&current_time, NULL);
 
-        const long dt = (interruption_time.tv_sec - current_time.tv_sec) * 1000000 + (interruption_time.tv_usec - current_time.tv_usec);
+        dt = (interruption_time.tv_sec - current_time.tv_sec) * 1000000 + (interruption_time.tv_usec - current_time.tv_usec);
     }
     if (dt < 0)
         dt = 0;
     
     timeval remaining_time;
     remaining_time.tv_sec = dt / 1000000;
-    remaining_time.tv_sec = dt % 1000000;
+    remaining_time.tv_usec = dt % 1000000;
 
     return remaining_time;
 }
@@ -211,6 +211,8 @@ void InterruptionListenerImpl::interrupt (const timeval &time)
     gettimeofday (&interruption_time, NULL);
     interruption_time.tv_sec += time.tv_sec;
     interruption_time.tv_usec += time.tv_usec;
+    interruption_time.tv_sec += interruption_time.tv_usec / 1000000;
+    interruption_time.tv_usec %= 1000000;
 
     interrupted = true;
     if (send (socket_out, " ", sizeof (char), MSG_NOSIGNAL) < 0) {

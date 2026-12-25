@@ -277,16 +277,6 @@ private:
     bool active;
 
     /**
-     * The previous time of refreshing display.
-     */
-    timeval previous_refresh_time;
-
-    /**
-     * The interval of refreshing display in millisecs.
-     */
-    unsigned int refresh_interval;
-
-    /**
      * Filter a key event and invoke a hotkey action.
      * 
      * @param key_event The key event. 
@@ -362,9 +352,8 @@ static bool is_socket_frontend_ready ()
 
 /* Implementations */
 
-ScimConsoleImpl::ScimConsoleImpl (): retval (0), active (true), refresh_interval (200)
+ScimConsoleImpl::ScimConsoleImpl (): retval (0), active (true)
 {
-    gettimeofday (&previous_refresh_time, NULL);
 }
 
 ScimConsoleImpl::~ScimConsoleImpl ()

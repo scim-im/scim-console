@@ -207,6 +207,7 @@ retval_t PanelImpl::register_properties (const PropertyList &new_properties)
             properties.push_back (property);
         }
     }
+    return RETVAL_SUCCEEDED;
 }
 
 retval_t PanelImpl::deregister_properties (const PropertyList &old_properties)
@@ -220,6 +221,7 @@ retval_t PanelImpl::deregister_properties (const PropertyList &old_properties)
             }
         }
     }
+    return RETVAL_SUCCEEDED;
 }
 
 retval_t PanelImpl::update_property (const Property &property)
@@ -230,6 +232,7 @@ retval_t PanelImpl::update_property (const Property &property)
             target_property = property;
         }
     }
+    return RETVAL_SUCCEEDED;
 }
 
 retval_t PanelImpl::update ()
@@ -307,6 +310,7 @@ retval_t PanelImpl::update ()
     }
 
     updated = true;
+    return RETVAL_SUCCEEDED;
 }
 
 bool PanelImpl::has_update () const

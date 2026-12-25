@@ -619,6 +619,7 @@ retval_t KeyEventReaderLinux::close_device ()
         event_fd = -1;
         fallback_keyboard_layout = SCIM_KEYBOARD_Unknown;
     }
+    return RETVAL_SUCCEEDED;
 }
 
 retval_t KeyEventReaderLinux::open_device ()
