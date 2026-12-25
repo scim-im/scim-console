@@ -260,7 +260,7 @@ retval_t ClientImpl::initialize ()
     if (key_to_cmd_table[SCIM_KEY_End] == reinterpret_cast<char*> (-1))
         key_to_cmd_table[SCIM_KEY_End] = NULL;
 
-    key_to_cmd_table[SCIM_KEY_Return] = "\n";
+    key_to_cmd_table[SCIM_KEY_Return] = const_cast<char*> ("\n");
     if (key_to_cmd_table[SCIM_KEY_Return] == reinterpret_cast<char*> (-1))
         key_to_cmd_table[SCIM_KEY_Return] = NULL;
 
@@ -313,7 +313,7 @@ void ClientImpl::forward_key_event (const KeyEvent &key_event)
             cmd[0] = static_cast<char> (c - 'a' + 1);
             cmd[1] = '\0';
         }
-    } else if (key_event.code >= 0 && key_event.code < KEY_TO_CMD_TABLE_SIZE) {
+    } else if (key_event.code < KEY_TO_CMD_TABLE_SIZE) {
         cmd = key_to_cmd_table[key_event.code];
     }
 

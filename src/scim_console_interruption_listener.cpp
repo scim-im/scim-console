@@ -31,6 +31,7 @@
 #include <sys/socket.h>
 #include <sys/times.h>
 #include <sys/types.h>
+#include <unistd.h>
 
 #define Uses_SCIM_DEBUG
 #include <scim.h>

@@ -25,6 +25,7 @@
  * @brief This file describes about the implementation of the panel.
  */
 
+#include <string.h>
 #include <cassert>
 #include <sstream>
 #include <vector>

@@ -383,7 +383,7 @@ static void static_initialize ()
  */
 static void shift_key_event (KeyEvent &key_event)
 {
-    if (0 <= key_event.code && key_event.code < SHIFTED_KEYCODE_TABLE_SIZE) {
+    if (key_event.code < SHIFTED_KEYCODE_TABLE_SIZE) {
         const key_code_t new_key_code = shifted_keycode_table[key_event.code];
         if (new_key_code != SCIM_KEY_VoidSymbol)
             key_event.code = new_key_code;
@@ -514,7 +514,7 @@ bool KeyEventReaderLinux::handle_event (event_type_t events)
         const unsigned int key_code = event.code;
 
         key_code_t scim_key_code = SCIM_KEY_NullKey;
-        if (0 <= key_code && key_code < LINUX_KEY_TABLE_SIZE)
+        if (key_code < LINUX_KEY_TABLE_SIZE)
             scim_key_code = linux_to_scim_key_table[key_code];
         switch (scim_key_code) {
             case SCIM_KEY_Shift_L:

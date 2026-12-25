@@ -27,6 +27,7 @@
 
 #include <assert.h>
 #include <fcntl.h>
+#include <string.h>
 #include <unistd.h>
 
 #define Uses_SCIM_EVENT

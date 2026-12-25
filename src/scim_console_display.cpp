@@ -857,7 +857,7 @@ retval_t DisplayImpl::update_preedit ()
         if (weraserect (main_window, table_y, table_x, table_height, table_width) || 
             mvwbox (main_window, table_y, table_x, 3, table_width) ||
             mvwbox (main_window, table_y, table_x, table_height, table_width) ||
-            mvwprintw (main_window, table_y + 1, table_x + 1, " %d/%d", page_index + 1, page_count)) {
+            mvwprintw (main_window, table_y + 1, table_x + 1, " %zu/%zu", page_index + 1, page_count)) {
             cerr << "Failed to draw the lookup table" << endl;
             return RETVAL_FAILED;
         }
@@ -965,7 +965,6 @@ retval_t DisplayImpl::update_panel ()
 
 retval_t DisplayImpl::forward_pty_output (const String &output_string)
 {
-    static int i = 0;
     dout (6) << "DisplayImpl::forward_pty_output ()" << endl;
     dout (3) << "string: " << output_string << endl;
     rote_vt_inject (rote_terminal, output_string.c_str (), output_string.size ());

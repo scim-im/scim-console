@@ -512,7 +512,7 @@ retval_t ScimConsoleImpl::initialize_scim ()
     // If there is no socket frontend running, launch one.
     if (!is_socket_frontend_ready ()) {
         const String server_config_module_name = scim_global_config_read (SCIM_GLOBAL_CONFIG_DEFAULT_CONFIG_MODULE, String ("simple"));
-        char *new_argv [] = {"--no-stay","-d", NULL};
+        char *new_argv [] = {const_cast<char*> ("--no-stay"), const_cast<char*> ("-d"), NULL};
         scim_launch (true, server_config_module_name.c_str (), "all", "socket", new_argv);
 
         // Wait until the connection is established.
