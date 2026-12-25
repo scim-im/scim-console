@@ -17,3 +17,6 @@
 
 SUBDIRS = src
 
+EXTRA_DIST = bootstrap memo.txt rote-utf8.patch scim_console_launcher.sh
+ACLOCAL_AMFLAGS = -I m4
+

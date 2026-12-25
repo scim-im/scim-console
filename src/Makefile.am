@@ -17,10 +17,10 @@ scim_console_SOURCES = scim_console.cpp scim_console.h \
                         scim_console_point.cpp scim_console_point.h \
                         scim_console_stdin_reader.cpp  scim_console_stdin_reader.h 
 
-scim_console_CXXFLAGS = @SCIM_CFLAGS@ \
-                        -DSCIM_LIBEXECDIR=\"@SCIM_LIBEXECDIR@\" \
+AM_CPPFLAGS = \
                         -DSCIM_BINARY_VERSION=\"@SCIM_BINARY_VERSION@\" \
-                        -DSCIM_VERSION=\"@SCIM_VERSION@\" \
-                        @CURSES_CFLAGS@ @UTIL_CFLAGS@ @ROTE_CFLAGS@
+                        -DSCIM_VERSION=\"@SCIM_VERSION@\"
 
-scim_console_LDFLAGS  = @SCIM_LIBS@ @CURSES_LIBS@ @UTIL_LIBS@ @ROTE_LIBS@
+scim_console_CXXFLAGS = @SCIM_CFLAGS@ @CURSES_CFLAGS@
+
+scim_console_LDADD    = @SCIM_LIBS@ @ROTE_LIBS@ @CURSES_LIBS@ @UTIL_LIBS@
