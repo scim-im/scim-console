@@ -26,14 +26,17 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <sys/un.h>
 #include <sys/wait.h>
+#include <unistd.h>
 
 #include <map>
+#include <sstream>
 
 #define Uses_SCIM_GLOBAL_CONFIG
 #define Uses_SCIM_HELPER
@@ -129,6 +132,7 @@ using scim::Transaction;
 
 using scim::SCIM_SOCKET_LOCAL;
 
+using scim::scim_get_default_helper_manager_socket_address;
 using scim::scim_get_default_panel_socket_address;
 
 using namespace scim_console;
@@ -147,9 +151,32 @@ HelperManagerImpl::~HelperManagerImpl ()
     if (socket_fd >= 0) close (socket_fd);
 }
 
+/**
+ * Give this console its own panel and helper manager sockets.
+ *
+ * Helpers find their panel through scim_get_default_panel_socket_address (),
+ * which only looks at the environment. A helper manager started from here
+ * inherits these variables and passes them on to the helpers it launches, so
+ * they reach this console instead of the desktop panel or another console.
+ */
+static void use_per_tty_sockets (int tty_number)
+{
+    std::ostringstream suffix;
+    suffix << "-console-" << tty_number;
+
+    const String panel_address = scim_get_default_panel_socket_address ();
+    const String helper_manager_address = scim_get_default_helper_manager_socket_address ();
+
+    if (SocketAddress (panel_address).get_family () == SCIM_SOCKET_LOCAL)
+        setenv ("SCIM_PANEL_SOCKET_ADDRESS", (panel_address + suffix.str ()).c_str (), 1);
+    if (SocketAddress (helper_manager_address).get_family () == SCIM_SOCKET_LOCAL)
+        setenv ("SCIM_HELPER_MANAGER_SOCKET_ADDRESS", (helper_manager_address + suffix.str ()).c_str (), 1);
+}
+
 HelperManager *HelperManager::alloc (ScimConsole *new_scim_console)
 {
     if (helper_manager_instance == NULL) {
+        use_per_tty_sockets (new_scim_console->get_display ().get_tty_number ());
         HelperManagerImpl *instance = new HelperManagerImpl (new_scim_console);
         if (instance->initialize ()) {
             delete instance;
@@ -166,7 +193,7 @@ HelperManager *HelperManager::alloc (ScimConsole *new_scim_console)
 
 retval_t HelperManagerImpl::initialize ()
 {
-    SocketAddress socket_address = SocketAddress (scim_get_default_panel_socket_address (scim_console->get_display ().get_name ()));
+    SocketAddress socket_address = SocketAddress (scim_get_default_panel_socket_address ());
     if (socket_address.get_family () != SCIM_SOCKET_LOCAL) {
         cerr << "The socket family must be 'LOCAL'!" << endl;
         return RETVAL_FAILED;
@@ -182,6 +209,18 @@ retval_t HelperManagerImpl::initialize ()
         return RETVAL_FAILED;
     }
     
+    // Remove a stale socket file, but never one that somebody still serves.
+    const int probe_fd = socket (PF_UNIX, SOCK_STREAM, 0);
+    if (probe_fd >= 0) {
+        const bool in_use = connect (probe_fd, reinterpret_cast <const struct sockaddr*> (unix_socket_address), unix_socket_address_length) == 0;
+        close (probe_fd);
+        if (in_use) {
+            cerr << "The socket '" << socket_path << "' is already in use" << endl;
+            close (socket_fd);
+            socket_fd = -1;
+            return RETVAL_FAILED;
+        }
+    }
     unlink (socket_path);
     dout (5) << "Creating a socket on '" << socket_path << "'..." << endl;
     if (bind (socket_fd, reinterpret_cast <const struct sockaddr*> (unix_socket_address), unix_socket_address_length)) {
